@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.audio.workshop.mapper.AudioFileMapper">
+    
+    <select id="selectById" resultType="com.audio.workshop.entity.AudioFile">
+        SELECT id, user_id, original_file_name, stored_file_name, file_path, file_size,
+               file_type, is_mp3, file_md5, create_time, update_time
+        FROM audio_file
+        WHERE id = #{id}
+    </select>
+    
+    <select id="selectByUserId" resultType="com.audio.workshop.entity.AudioFile">
+        SELECT id, user_id, original_file_name, stored_file_name, file_path, file_size,
+               file_type, is_mp3, file_md5, create_time, update_time
+        FROM audio_file
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+    </select>
+    
+    <select id="selectByUserIdWithPage" resultType="com.audio.workshop.entity.AudioFile">
+        SELECT id, user_id, original_file_name, stored_file_name, file_path, file_size,
+               file_type, is_mp3, file_md5, create_time, update_time
+        FROM audio_file
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+    
+    <select id="countByUserId" resultType="java.lang.Long">
+        SELECT COUNT(*)
+        FROM audio_file
+        WHERE user_id = #{userId}
+    </select>
+    
+    <select id="selectByMd5" resultType="com.audio.workshop.entity.AudioFile">
+        SELECT id, user_id, original_file_name, stored_file_name, file_path, file_size,
+               file_type, is_mp3, file_md5, create_time, update_time
+        FROM audio_file
+        WHERE file_md5 = #{md5}
+        LIMIT 1
+    </select>
+    
+    <select id="selectByUserIdAndMd5" resultType="com.audio.workshop.entity.AudioFile">
+        SELECT id, user_id, original_file_name, stored_file_name, file_path, file_size,
+               file_type, is_mp3, file_md5, create_time, update_time
+        FROM audio_file
+        WHERE user_id = #{userId} AND file_md5 = #{md5}
+        LIMIT 1
+    </select>
+    
+    <select id="countByMd5" resultType="java.lang.Integer">
+        SELECT COUNT(*)
+        FROM audio_file
+        WHERE file_md5 = #{md5}
+    </select>
+    
+    <insert id="insert" parameterType="com.audio.workshop.entity.AudioFile" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO audio_file (user_id, original_file_name, stored_file_name, file_path,
+                               file_size, file_type, is_mp3, file_md5, create_time, update_time)
+        VALUES (#{userId}, #{originalFileName}, #{storedFileName}, #{filePath},
+                #{fileSize}, #{fileType}, #{isMp3}, #{fileMd5}, NOW(), NOW())
+    </insert>
+    
+    <update id="update" parameterType="com.audio.workshop.entity.AudioFile">
+        UPDATE audio_file
+        <set>
+            <if test="originalFileName != null">original_file_name = #{originalFileName},</if>
+            <if test="storedFileName != null">stored_file_name = #{storedFileName},</if>
+            <if test="filePath != null">file_path = #{filePath},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="fileType != null">file_type = #{fileType},</if>
+            <if test="isMp3 != null">is_mp3 = #{isMp3},</if>
+            <if test="fileMd5 != null">file_md5 = #{fileMd5},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+    
+    <delete id="deleteById">
+        DELETE FROM audio_file WHERE id = #{id}
+    </delete>
+    
+</mapper>

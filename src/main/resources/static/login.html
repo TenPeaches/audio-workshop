@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>登录 - 音频工坊</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            background: #667eea;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('img/login-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -1;
+        }
+        
+        body::after {
+            display: none;
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .logo h1 {
+            font-size: 32px;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .logo p {
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .captcha-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        
+        .captcha-input {
+            flex: 1;
+        }
+        
+        .captcha-image {
+            width: 120px;
+            height: 40px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #f5f5f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .captcha-image img {
+            width: 100%;
+            height: 100%;
+            border-radius: 5px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn:hover {
+            background: #5568d3;
+        }
+        
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 5px;
+            display: none;
+            font-size: 14px;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .footer a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">
+            <h1>🎵 音频工坊</h1>
+            <p>欢迎回来</p>
+        </div>
+        
+        <form id="loginForm" onsubmit="handleLogin(event)">
+            <div class="form-group">
+                <label>用户名</label>
+                <input type="text" id="username" required autocomplete="username">
+            </div>
+            
+            <div class="form-group">
+                <label>密码</label>
+                <input type="password" id="password" required autocomplete="current-password">
+            </div>
+            
+            <div class="form-group">
+                <label>验证码</label>
+                <div class="captcha-group">
+                    <div class="captcha-input">
+                        <input type="text" id="captchaCode" required placeholder="请输入验证码" maxlength="4">
+                        <input type="hidden" id="captchaId">
+                    </div>
+                    <div class="captcha-image" id="captchaImage" onclick="loadCaptcha()" title="点击刷新验证码">
+                        <span>点击加载</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button type="submit" class="btn" id="loginBtn">登录</button>
+            
+            <div id="message" class="message"></div>
+        </form>
+        
+        <div class="footer">
+            还没有账号？<a href="register.html">立即注册</a>
+        </div>
+    </div>
+    
+    <script>
+        const API_BASE = '/api';
+        
+        // 页面加载时获取验证码
+        window.onload = function() {
+            loadCaptcha();
+        };
+        
+        // 加载验证码
+        async function loadCaptcha() {
+            try {
+                const response = await fetch(`${API_BASE}/captcha/generate`);
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    document.getElementById('captchaId').value = result.data.captchaId;
+                    const captchaImage = document.getElementById('captchaImage');
+                    captchaImage.innerHTML = `<img src="${result.data.imageBase64}" alt="验证码">`;
+                    document.getElementById('captchaCode').value = '';
+                } else {
+                    showMessage('验证码加载失败', false);
+                }
+            } catch (error) {
+                showMessage('验证码加载失败：' + error.message, false);
+            }
+        }
+        
+        // 处理登录
+        async function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const captchaId = document.getElementById('captchaId').value;
+            const captchaCode = document.getElementById('captchaCode').value;
+            
+            if (!captchaId) {
+                showMessage('请先加载验证码', false);
+                loadCaptcha();
+                return;
+            }
+            
+            const formData = new URLSearchParams();
+            formData.append('username', username);
+            formData.append('password', password);
+            formData.append('captchaId', captchaId);
+            formData.append('captchaCode', captchaCode);
+            
+            const loginBtn = document.getElementById('loginBtn');
+            loginBtn.disabled = true;
+            loginBtn.textContent = '登录中...';
+            
+            try {
+                const response = await fetch(`${API_BASE}/user/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: formData
+                });
+                
+                const result = await response.json();
+                
+                if (result.code === 200) {
+                    // 保存token
+                    localStorage.setItem('token', result.data.token);
+                    localStorage.setItem('username', result.data.username);
+                    
+                    showMessage('登录成功，正在跳转...', true);
+                    setTimeout(() => {
+                        window.location.href = 'main.html';
+                    }, 1000);
+                } else {
+                    showMessage(result.message, false);
+                    loadCaptcha(); // 刷新验证码
+                    loginBtn.disabled = false;
+                    loginBtn.textContent = '登录';
+                }
+            } catch (error) {
+                showMessage('登录失败：' + error.message, false);
+                loadCaptcha(); // 刷新验证码
+                loginBtn.disabled = false;
+                loginBtn.textContent = '登录';
+            }
+        }
+        
+        function showMessage(msg, isSuccess) {
+            const messageEl = document.getElementById('message');
+            messageEl.textContent = msg;
+            messageEl.className = 'message ' + (isSuccess ? 'success' : 'error');
+            messageEl.style.display = 'block';
+            
+            if (isSuccess) {
+                setTimeout(() => {
+                    messageEl.style.display = 'none';
+                }, 2000);
+            }
+        }
+    </script>
+</body>
+</html>

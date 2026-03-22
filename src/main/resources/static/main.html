@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音频工坊 - 主页</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background: #f5f5f5;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('img/main-bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            z-index: -1;
+        }
+        
+        body::after {
+            display: none;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.4) 0%, rgba(118, 75, 162, 0.4) 100%);
+            color: white;
+            padding: 20px 40px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 10;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .user-name {
+            font-size: 16px;
+        }
+        
+        .logout-btn {
+            padding: 8px 16px;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        
+        .upload-section {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 20px;
+            color: #333;
+        }
+        
+        .file-upload {
+            border: 2px dashed #ddd;
+            border-radius: 5px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .file-upload:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .file-upload.drag-over {
+            border-color: #667eea;
+            background: #e8ebff;
+            border-style: solid;
+        }
+        
+        .file-upload input {
+            display: none;
+        }
+        
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .upload-text {
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        .upload-hint {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .file-list-section {
+            background: rgba(255, 255, 255, 0.4);
+            border-radius: 10px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .refresh-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .refresh-btn:hover {
+            background: #5568d3;
+        }
+        
+        .file-list {
+            display: grid;
+            gap: 15px;
+        }
+        
+        .file-item {
+            padding: 20px;
+            background: rgba(248, 249, 250, 0.4);
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.3s;
+        }
+        
+        .file-item:hover {
+            background: rgba(233, 236, 239, 0.5);
+        }
+        
+        .file-info {
+            flex: 1;
+        }
+        
+        .file-name {
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .file-meta {
+            font-size: 12px;
+            color: #666;
+            display: flex;
+            gap: 15px;
+        }
+        
+        .file-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .btn-play {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-play:hover {
+            background: #218838;
+        }
+        
+        .btn-delete {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            background: #c82333;
+        }
+        
+        .btn-rename {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .btn-rename:hover {
+            background: #e0a800;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+        }
+        
+        .search-box input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        
+        .search-box input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .audio-player {
+            width: 100%;
+            margin-top: 10px;
+            display: none;
+            pointer-events: auto;
+        }
+        
+        .audio-player.active {
+            display: block;
+        }
+        
+        .audio-player audio {
+            width: 100%;
+            outline: none;
+            pointer-events: auto;
+        }
+        
+        .audio-loading {
+            text-align: center;
+            padding: 10px;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .message {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 5px;
+            display: none;
+            font-size: 14px;
+        }
+        
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 20px 0;
+        }
+        
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            background: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .pagination button:hover:not(:disabled) {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        
+        .pagination button:disabled {
+            background: #f5f5f5;
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        .pagination .page-info {
+            color: #666;
+            font-size: 14px;
+            margin: 0 10px;
+        }
+        
+        .pagination .page-input {
+            width: 50px;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            text-align: center;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">🎵 音频工坊</div>
+            <div class="user-info">
+                <span class="user-name">欢迎, <span id="userName"></span>!</span>
+                <button class="logout-btn" onclick="logout()">退出登录</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="upload-section">
+            <h2 class="section-title">上传音频文件</h2>
+            <!-- 上传文件区域 -->
+            <div class="file-upload" id="fileUpload" onclick="document.getElementById('fileInput').click()">
+                <!-- 上传文件输入区域,audio/* 限制文件选择对话框只显示音频文件,选择文件并确认后触发 onchange 事件 -->
+                <input type="file" id="fileInput" accept="audio/*" onchange="handleFileSelect(event)">
+                <!-- 上传文件图标 -->
+                <div class="upload-icon">📁</div>
+                <!-- 上传文件文本 -->
+                <div class="upload-text">点击或拖拽文件到此处上传</div>
+                <!-- 上传文件提示 -->
+                <div class="upload-hint">支持音频文件格式（MP3、WAV、FLAC等）</div>
+            </div>
+            <div id="uploadMessage" class="message"></div>
+        </div>
+        
+        <div class="file-list-section">
+            <div class="section-header">
+                <h2 class="section-title">我的文件</h2>
+                <button class="refresh-btn" onclick="loadFileList()">刷新列表</button>
+            </div>
+            <div class="search-box">
+                <!-- 在搜索框输入立即触发 oninput -->
+                <input type="text" id="searchInput" placeholder="搜索音乐（输入歌名关键词，留空显示全部）" oninput="filterFileList()">
+            </div>
+            <div id="fileList" class="file-list">
+                <div class="empty-state">
+                    <div class="empty-icon">📂</div>
+                    <div>暂无文件，上传您的第一个音频文件吧！</div>
+                </div>
+            </div>
+            <div id="pagination" class="pagination"></div>
+        </div>
+    </div>
+    
+    <script>
+        /**
+         * API基础路径配置
+         * 所有后端接口请求都会以此路径为前缀
+         */
+        const API_BASE = '/api';
+
+        let token = localStorage.getItem('token');
+        
+        /**
+         * 存储当前页的文件列表数据
+         * 用于前端搜索过滤和页面渲染
+         */
+        let allFiles = [];
+        
+        /**
+         * 当前页码，默认为第1页
+         * 分页查询时使用
+         */
+        let currentPage = 1;
+        
+        /**
+         * 每页显示的文件数量
+         * 默认为5条记录
+         */
+        let pageSize = 5;
+        
+        /**
+         * 总页数
+         * 根据总记录数和每页大小计算得出
+         */
+        let totalPages = 1;
+        
+        /**
+         * 总文件数
+         * 从后端API获取的用户文件总数
+         */
+        let totalFiles = 0;
+        
+        /**
+         * 页面加载时的登录状态检查
+         * 如果没有token，说明用户未登录，跳转到登录页面
+         * 如果有token，验证token有效性并初始化页面功能
+         */
+        if (!token) {
+            // 未登录，重定向到登录页面
+            window.location.href = 'login.html';
+        } else {
+            // 已登录，执行以下初始化操作：
+            // 1. 验证用户身份和token有效性
+            checkAuth();
+            // 2. 初始化拖拽上传功能
+            initDragAndDrop();
+        }
+        
+        /**
+         * 初始化拖拽上传功能
+         * 为上传区域添加拖拽事件监听，支持用户通过拖拽方式上传文件
+         * 同时阻止浏览器默认的拖拽行为，避免文件被意外打开
+         */
+        function initDragAndDrop() {
+            // 获取上传区域DOM元素
+            const fileUpload = document.getElementById('fileUpload');
+            const fileInput = document.getElementById('fileInput');
+            
+            /**
+             * 阻止整个页面的默认拖拽行为
+             * 防止拖拽文件时浏览器直接打开文件
+             * 涉及的拖拽事件：dragenter(进入)、dragover(悬停)、dragleave(离开)、drop(放下)
+             */
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                document.addEventListener(eventName, preventDefaults, false);
+            });
+            
+            /**
+             * 阻止默认事件和事件冒泡的辅助函数
+             * @param {Event} e - 拖拽事件对象
+             */
+            function preventDefaults(e) {
+                e.preventDefault();  // 阻止默认行为
+                e.stopPropagation(); // 阻止事件冒泡
+            }
+            
+            /**
+             * 拖拽进入上传区域时的处理
+             * 添加视觉反馈样式，提示用户可以在此处放下文件
+             */
+            fileUpload.addEventListener('dragenter', function(e) {
+                fileUpload.classList.add('drag-over');
+            });
+            
+            /**
+             * 拖拽悬停在上传区域上时的处理
+             * 保持视觉反馈样式
+             */
+            fileUpload.addEventListener('dragover', function(e) {
+                fileUpload.classList.add('drag-over');
+            });
+            
+            /**
+             * 拖拽离开上传区域时的处理
+             * 只有当鼠标真正离开整个上传区域（而非子元素）时才移除视觉样式
+             * 避免在区域内部移动时样式闪烁
+             */
+            fileUpload.addEventListener('dragleave', function(e) {
+                // 只有当离开整个上传区域时才移除样式
+                // e.relatedTarget 表示鼠标移动到的目标元素
+                if (!fileUpload.contains(e.relatedTarget)) {
+                    fileUpload.classList.remove('drag-over');
+                }
+            });
+            
+            /**
+             * 放下文件时的处理
+             * 获取拖拽的文件，验证文件类型，然后执行上传
+             */
+            fileUpload.addEventListener('drop', function(e) {
+                // 移除拖拽悬停的视觉样式
+                fileUpload.classList.remove('drag-over');
+                
+                // 从拖拽事件对象中获取文件列表
+                const files = e.dataTransfer.files;
+                
+                // 检查是否有文件被拖拽
+                if (files.length > 0) {
+                    // 只处理第一个文件（单文件上传）
+                    const file = files[0];
+                    
+                    /**
+                     * 验证文件类型是否为音频文件
+                     * 验证方式1：检查文件的MIME类型是否以"audio/"开头
+                     * 验证方式2：检查文件扩展名是否为常见音频格式
+                     * 支持的格式：mp3, wav, flac, ogg, m4a, aac
+                     */
+                    if (file.type.startsWith('audio/') || /\.(mp3|wav|flac|ogg|m4a|aac)$/i.test(file.name)) {
+                        // 文件类型验证通过，执行上传
+                        uploadFile(file);
+                    } else {
+                        // 文件类型不符合要求，显示错误提示
+                        showUploadMessage('请上传音频文件格式（MP3、WAV、FLAC等）', false);
+                    }
+                }
+            });
+        }
+        
+        /**
+         * 检查用户登录状态
+         * 向后端发送请求验证token的有效性
+         * 如果验证成功，显示用户名并加载文件列表
+         * 如果验证失败（token过期或无效），执行登出操作
+         * 
+         * 请求头说明：
+         * - Authorization: Bearer token 是标准的JWT认证方式
+         *   Bearer表示令牌类型，后面跟着实际的token值
+         */
+        async function checkAuth() {
+            try {
+                // 发送GET请求到 /api/user/info 获取用户信息
+                const response = await fetch(`${API_BASE}/user/info`, {
+                    // 在请求头中携带token进行身份验证
+                    headers: {
+                        'Authorization': `Bearer ${token}`  // Bearer token认证格式
+                    }
+                });
+                
+                // 解析响应JSON数据
+                const result = await response.json();
+                
+                // 检查响应状态码
+                if (result.code === 200) {
+                    // 认证成功，在页面头部显示用户名
+                    document.getElementById('userName').textContent = result.data.username;
+                    // 加载用户的文件列表
+                    loadFileList();
+                } else {
+                    // 认证失败（token无效或过期），执行登出
+                    logout();
+                }
+            } catch (error) {
+                // 网络请求失败（如服务器不可用），执行登出
+                console.error('认证检查失败:', error);
+                logout();
+            }
+        }
+        
+        /**
+         * 用户登出功能
+         * 清除本地存储的认证信息并重定向到登录页面
+         * 清除的数据包括：
+         * - token: 用户认证令牌
+         * - username: 用户名（如果有存储）
+         */
+        function logout() {
+            // 从localStorage中移除token
+            localStorage.removeItem('token');
+            // 从localStorage中移除用户名
+            localStorage.removeItem('username');
+            // 重定向到登录页面
+            window.location.href = 'login.html';
+        }
+        
+        /**
+         * 处理文件选择事件
+         * 当用户通过点击上传区域选择文件时触发
+         * 
+         * @param {Event} e - 文件选择事件对象，包含用户选择的文件
+         */
+        async function handleFileSelect(e) {
+            // 从事件对象中获取选择的第一个文件
+            const file = e.target.files[0];
+            
+            // 如果没有选择文件，直接返回
+            if (!file) return;
+            
+            // 执行文件上传
+            uploadFile(file);
+            
+            // 清空input的值，允许用户再次选择同一个文件
+            // 如果不清空，选择相同文件时不会触发change事件
+            e.target.value = '';
+        }
+        
+        /**
+         * 显示上传状态消息
+         * 在上传区域下方显示成功或错误提示信息
+         * 
+         * @param {string} message - 要显示的消息内容
+         * @param {boolean} isSuccess - 是否为成功消息（true=成功，false=失败）
+         */
+        function showUploadMessage(message, isSuccess) {
+            // 获取消息显示区域的DOM元素
+            const uploadMessage = document.getElementById('uploadMessage');
+            
+            // 设置消息文本内容
+            uploadMessage.textContent = message;
+            
+            /**
+             * 设置消息样式类
+             * - success类：绿色背景，表示成功
+             * - error类：红色背景，表示错误
+             */
+            uploadMessage.className = 'message ' + (isSuccess ? 'success' : 'error');
+            
+            // 显示消息区域（默认是隐藏的）
+            uploadMessage.style.display = 'block';
+            
+            /**
+             * 设置定时器，3秒后自动隐藏消息
+             * 使用setTimeout实现自动消失效果
+             */
+            setTimeout(() => {
+                uploadMessage.style.display = 'none';
+            }, 3000);  // 3000毫秒 = 3秒
+        }
+        
+        /**
+         * 文件上传核心函数
+         * 将用户选择的音频文件上传到服务器
+         * 
+         * 1. 创建FormData对象，将文件添加到表单数据中
+         * 2. 显示"上传中"状态提示
+         * 3. 发送POST请求到 /api/audio/upload
+         * 4. 根据响应结果显示成功或失败消息
+         * 5. 上传成功后刷新文件列表
+         * 
+         * @param {File} file - 要上传的文件对象，包含文件名、大小、类型等信息
+         */
+        async function uploadFile(file) {
+            // 创建FormData对象用于 multipart/form-data 格式的文件上传
+            const formData = new FormData();
+            
+            /**
+             * 将文件添加到FormData
+             * 第一个参数'file'是后端接收文件的字段名
+             * 第二个参数file是实际的文件对象
+             */
+            formData.append('file', file);
+            
+            // 显示上传中的状态提示（使用success样式但显示"上传中"）
+            showUploadMessage('上传中...', true);
+            
+            try {
+                /**
+                 * 发送文件上传请求
+                 * 请求方法：POST
+                 * 请求URL：/api/audio/upload
+                 * 请求头：Authorization（身份验证）
+                 * 请求体：formData（包含文件数据）
+                 */
+                const response = await fetch(`${API_BASE}/audio/upload`, {
+                    method: 'POST',  // HTTP方法：POST用于创建资源
+                    headers: {
+                        'Authorization': `Bearer ${token}`  // 身份验证令牌
+                    },
+                    body: formData  // 请求体：包含文件的FormData对象
+                });
+                
+                // 解析服务器返回的JSON响应
+                const result = await response.json();
+                
+                // 检查响应状态码
+                if (result.code === 200) {
+                    /**
+                     * 上传成功
+                     * 根据后端返回的isMp3字段显示不同的成功消息
+                     * - 如果是MP3文件：显示"MP3文件上传成功"
+                     * - 如果不是MP3文件：显示"文件上传成功"
+                     */
+                    showUploadMessage(result.data.isMp3 ? 
+                        '✅ MP3文件上传成功！' : '✅ 文件上传成功！', true);
+                    
+                    // 刷新文件列表，显示新上传的文件
+                    loadFileList();
+                } else {
+                    // 上传失败，显示后端返回的错误消息
+                    showUploadMessage(result.message, false);
+                }
+            } catch (error) {
+                showUploadMessage('上传失败：' + error.message, false);
+            }
+        }
+
+        /**
+         * 加载文件列表（带分页）
+         * 从服务器获取当前用户的音频文件列表，支持分页显示
+         *
+         * 1. 发送分页请求获取文件数据
+         * 2. 更新全局状态变量（allFiles, totalFiles, totalPages）
+         * 3. 检查是否有搜索关键词，决定显示方式
+         * 4. 渲染文件列表和分页控件
+         *
+         * @param {number} page - 要加载的页码，默认为1
+         */
+        async function loadFileList(page = 1) {
+            // 更新当前页码全局变量
+            currentPage = page;
+
+            try {
+                /**
+                 * 发送GET请求获取文件列表
+                 * 请求URL: /api/audio/list?page={page}&size={pageSize}
+                 * 查询参数：
+                 *   - page: 当前页码
+                 *   - size: 每页显示数量
+                 */
+                const response = await fetch(`${API_BASE}/audio/list?page=${page}&size=${pageSize}`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`  // 身份验证
+                    }
+                });
+
+                // 解析JSON响应
+                const result = await response.json();
+
+                // 检查响应状态
+                if (result.code === 200) {
+                    // 获取分页结果数据
+                    const pageResult = result.data;
+
+                    /**
+                     * 更新全局状态变量
+                     * - allFiles: 当前页的文件列表
+                     * - totalFiles: 用户文件总数
+                     * - totalPages: 根据总数计算的总页数
+                     */
+                    allFiles = pageResult.list || [];      // 文件列表，默认为空数组
+                    totalFiles = pageResult.total || 0;    // 总文件数，默认为0
+                    totalPages = pageResult.totalPages || 1; // 总页数，默认为1
+
+                    // 获取搜索框中的关键词
+                    const searchInput = document.getElementById('searchInput');
+                    const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+                    /**
+                     * 根据是否有搜索词决定显示逻辑
+                     * - 有搜索词：调用搜索过滤函数
+                     * - 无搜索词：直接显示当前页数据
+                     */
+                    if (searchTerm) {
+                        // 用户正在搜索，使用搜索过滤逻辑
+                        filterFileList();
+                    } else {
+                        // 正常浏览模式，显示当前页文件列表
+                        displayFileList(allFiles);
+                        // 更新分页控件
+                        updatePagination();
+                    }
+                } else {
+                    // 请求成功但返回错误码，显示加载失败提示
+                    document.getElementById('fileList').innerHTML =
+                        '<div class="empty-state"><div>加载失败</div></div>';
+                    updatePagination();
+                }
+            } catch (error) {
+                // 网络请求异常，显示错误信息
+                document.getElementById('fileList').innerHTML =
+                    '<div class="empty-state"><div>加载失败：' + error.message + '</div></div>';
+                // 更新分页控件，显示当前页码和总页数
+                updatePagination();
+            }
+        }
+
+        /**
+         * 文件列表搜索过滤函数
+         * 根据搜索框中的关键词决定执行搜索还是正常显示
+         *
+         * 逻辑说明：
+         * - 有搜索词：加载所有文件并在前端进行过滤
+         * - 无搜索词：重置到第一页并正常加载
+         */
+        function filterFileList() {
+            // 获取搜索框中的关键词并转换为小写（实现不区分大小写的搜索）
+            const searchInput = document.getElementById('searchInput');
+            const searchTerm = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+            /**
+             * 根据是否有搜索词执行不同逻辑
+             * - 有搜索词：调用loadAllFilesForSearch加载所有文件并过滤
+             * - 无搜索词：重置分页并正常加载
+             */
+            if (searchTerm) {
+                // 用户输入了搜索关键词，需要加载所有数据进行过滤
+                loadAllFilesForSearch(searchTerm);
+            } else {
+                // 搜索框为空，重置到第一页并正常加载
+                currentPage = 1;
+                loadFileList(1);
+            }
+        }
+
+        /**
+         * 加载所有文件用于搜索
+         * 由于后端分页接口限制，需要加载大量数据才能在前端实现搜索功能
+         *
+         * 实现说明：
+         * 1. 使用较大的size值(1000)加载用户的所有文件
+         * 2. 在前端对文件名进行过滤
+         * 3. 对过滤结果进行分页显示
+         * 4. 处理页码超出范围的情况
+         *
+         * @param {string} searchTerm - 搜索关键词（已转换为小写）
+         */
+        async function loadAllFilesForSearch(searchTerm) {
+            try {
+                /**
+                 * 发送请求加载大量数据用于搜索
+                 * 获取用户的全部文件
+                 */
+                const response = await fetch(`${API_BASE}/audio/list?page=1&size=1000`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`  // 身份验证
+                    }
+                });
+
+                // 解析响应
+                const result = await response.json();
+
+                if (result.code === 200) {
+                    const pageResult = result.data;
+                    // 获取所有文件列表
+                    const allFilesForSearch = pageResult.list || [];
+
+                    /**
+                     * 在前端进行搜索过滤
+                     * 使用filter方法筛选文件名包含搜索词的文件
+                     * toLowerCase()确保搜索不区分大小写
+                     */
+                    const filteredFiles = allFilesForSearch.filter(file =>
+                        file.originalFileName.toLowerCase().includes(searchTerm)
+                    );
+
+                    // 计算过滤后的总数和总页数
+                    const filteredTotal = filteredFiles.length;
+                    const filteredTotalPages = Math.ceil(filteredTotal / pageSize);
+
+                    /**
+                     * 计算当前页应该显示的数据范围
+                     * startIndex: 当前页的起始索引
+                     * endIndex: 当前页的结束索引（不包含）
+                     * slice方法提取当前页的数据
+                     */
+                    const startIndex = (currentPage - 1) * pageSize;
+                    const endIndex = startIndex + pageSize;
+                    const currentPageFiles = filteredFiles.slice(startIndex, endIndex);
+
+                    /**
+                     * 更新全局状态变量
+                     * 使用过滤后的数据更新分页信息
+                     */
+                    allFiles = currentPageFiles;           // 当前页显示的文件
+                    totalFiles = filteredTotal;            // 过滤后的总数
+                    totalPages = filteredTotalPages || 1;  // 过滤后的总页数
+
+                    /**
+                     * 处理页码超出范围的情况
+                     * 如果当前页码大于总页数（如删除搜索词后），重置到第一页并重新加载
+                     */
+                    if (currentPage > totalPages && totalPages > 0) {
+                        currentPage = 1;
+                        loadAllFilesForSearch(searchTerm);
+                        return;
+                    }
+
+                    // 渲染过滤后的文件列表
+                    displayFileList(currentPageFiles);
+                    // 更新分页控件
+                    updatePagination();
+                }
+            } catch (error) {
+                // 搜索失败，记录错误并显示原有数据
+                console.error('搜索失败:', error);
+                displayFileList(allFiles);
+                updatePagination();
+            }
+        }
+
+        /**
+         * 更新分页控件显示
+         * 根据当前页码、总页数和总记录数渲染分页导航栏
+         *
+         * 分页控件组成：
+         * 1. 上一页按钮：点击加载前一页，第一页时禁用
+         * 2. 页码输入框：可直接输入页码跳转
+         * 3. 页码信息：显示当前页、总页数和总记录数
+         * 4. 下一页按钮：点击加载后一页，最后一页时禁用
+         */
+        function updatePagination() {
+            // 获取分页控件的DOM元素
+            const pagination = document.getElementById('pagination');
+
+            /**
+             * 始终显示分页控件
+             * 即使只有一页数据也显示，保持界面一致性
+             */
+            pagination.style.display = 'flex';
+
+            // 构建分页控件的HTML
+            let html = '';
+
+            /**
+             * 上一页按钮
+             * - onclick: 点击时加载前一页数据
+             * - disabled: 当前为第一页时禁用按钮
+             */
+            html += `<button onclick="loadFileList(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>上一页</button>`;
+
+            /**
+             * 页码信息和输入框
+             * - input type="number": 数字输入框
+             * - min="1": 最小页码为1
+             * - max="${totalPages}": 最大页码为总页数
+             * - onchange="goToPage()": 值改变时跳转到指定页
+             */
+            html += `<span class="page-info">第 <input type="number" class="page-input" id="pageInput" value="${currentPage}" min="1" max="${totalPages}" onchange="goToPage()"> 页，共 ${totalPages} 页（共 ${totalFiles} 条）</span>`;
+
+            /**
+             * 下一页按钮
+             * - onclick: 点击时加载后一页数据
+             * - disabled: 当前为最后一页时禁用按钮
+             */
+            html += `<button onclick="loadFileList(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>下一页</button>`;
+
+            // 将生成的HTML插入到分页控件容器中
+            pagination.innerHTML = html;
+        }
+
+        /**
+         * 跳转到指定页码
+         * 当用户在页码输入框中输入页码并失去焦点时触发
+         *
+         * 逻辑说明：
+         * 1. 获取输入框中的页码值
+         * 2. 验证并修正页码范围（小于1设为1，大于总页数设为总页数）
+         * 3. 加载指定页的数据
+         */
+        function goToPage() {
+            // 获取页码输入框元素
+            const pageInput = document.getElementById('pageInput');
+
+            // 解析输入的页码为整数
+            let page = parseInt(pageInput.value);
+
+            /**
+             * 页码范围验证和修正
+             * - 如果不是数字或小于1，设为第1页
+             * - 如果大于总页数，设为最后一页
+             */
+            if (isNaN(page) || page < 1) {
+                page = 1;  // 无效输入，默认第1页
+            }
+            if (page > totalPages) {
+                page = totalPages;  // 超出范围，设为最后一页
+            }
+
+            // 加载指定页的文件列表
+            loadFileList(page);
+        }
+
+        /**
+         * 渲染文件列表
+         * 将文件数据转换为HTML并显示在页面上
+         *
+         * 渲染逻辑：
+         * 1. 检查文件列表是否为空
+         * 2. 如果为空，显示空状态提示
+         * 3. 如果不为空，为每个文件生成HTML卡片
+         *
+         * 每个文件卡片包含：
+         * - 文件名
+         * - 文件元信息（类型、大小、是否为MP3、上传时间）
+         * - 音频播放器（初始隐藏）
+         * - 操作按钮（播放、重命名、删除）
+         *
+         * @param {Array} files - 文件对象数组，每个对象包含文件的详细信息
+         */
+        function displayFileList(files) {
+            // 获取文件列表容器的DOM元素
+            const fileList = document.getElementById('fileList');
+
+            /**
+             * 检查文件列表是否为空
+             * 如果files为null、undefined或空数组，显示空状态提示
+             */
+            if (!files || files.length === 0) {
+                // 使用模板字符串构建空状态的HTML
+                fileList.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📂</div>
+                        <div>暂无文件，上传您的第一个音频文件吧！</div>
+                    </div>
+                `;
+                return;  // 空列表时直接返回，不再执行后续渲染逻辑
+            }
+
+            /**
+             * 使用map方法遍历文件数组，为每个文件生成HTML
+             * 最后使用join('')将数组连接为完整的HTML字符串
+             */
+            fileList.innerHTML = files.map(file => `
+                <div class="file-item">
+                    <!-- 文件信息区域 -->
+                    <div class="file-info">
+                        <!-- 文件名显示 -->
+                        <div class="file-name">${file.originalFileName}</div>
+
+                        <!-- 文件元信息：类型、大小、MP3标识、上传时间 -->
+                        <div class="file-meta">
+                            <span>类型: ${file.fileType}</span>
+                            <span>大小: ${formatFileSize(file.fileSize)}</span>
+                            <span>MP3: ${file.isMp3 ? '✅ 是' : '❌ 否'}</span>
+                            <span>上传: ${new Date(file.createTime).toLocaleString()}</span>
+                        </div>
+
+                        <!--
+                            音频播放器容器（初始隐藏）
+                            id使用文件ID唯一标识，用于播放时显示和控制
+                            包含加载提示和audio元素
+                        -->
+                        <div class="audio-player" id="player-${file.id}">
+                            <div class="audio-loading" id="loading-${file.id}" style="display: none;">加载中...</div>
+                            <audio controls preload="none" id="audio-${file.id}" style="display: none;">
+                                您的浏览器不支持音频播放
+                            </audio>
+                        </div>
+                    </div>
+
+                    <!-- 文件操作按钮区域 -->
+                    <div class="file-actions">
+                        <!-- 播放按钮：点击触发playFile函数 -->
+                        <button class="btn-small btn-play" onclick="playFile(${file.id})">播放</button>
+
+                        <!--
+                            重命名按钮：点击触发renameFile函数
+                            注意：文件名中的单引号需要转义，避免破坏HTML属性
+                        -->
+                        <button class="btn-small btn-rename" onclick="renameFile(${file.id}, '${file.originalFileName.replace(/'/g, "\\'")}')">重命名</button>
+
+                        <!-- 删除按钮：点击触发deleteFile函数 -->
+                        <button class="btn-small btn-delete" onclick="deleteFile(${file.id})">删除</button>
+                    </div>
+                </div>
+            `).join('');  // join('')将数组元素连接为字符串，无分隔符
+        }
+
+        /**
+         * 文件重命名功能
+         * 允许用户修改音频文件的显示名称，保留原始扩展名
+         *
+         * 操作流程：
+         * 1. 从当前文件名中提取名称部分（去掉扩展名）
+         * 2. 弹出输入框让用户输入新名称
+         * 3. 验证新名称是否有效
+         * 4. 发送PUT请求到后端执行重命名
+         * 5. 根据响应结果显示成功或失败提示
+         *
+         * @param {number} id - 文件的唯一标识ID
+         * @param {string} currentFileName - 当前的完整文件名（包含扩展名）
+         */
+        async function renameFile(id, currentFileName) {
+            /**
+             * 提取文件名（不含扩展名）
+             * 正则表达式 /\.[^/.]+$/ 匹配最后一个点号及其后的扩展名
+             * 例如："song.mp3" -> "song"
+             */
+            const nameWithoutExt = currentFileName.replace(/\.[^/.]+$/, '');
+
+            /**
+             * 显示输入对话框
+             * 第一个参数：提示文本
+             * 第二个参数：默认值（当前文件名，不含扩展名）
+             * 返回值：用户输入的字符串，如果点击取消则返回null
+             */
+            const newName = prompt('请输入新的文件名（不含扩展名，扩展名会自动保留）：', nameWithoutExt);
+
+            // 用户点击取消按钮，直接返回不执行后续操作
+            if (newName === null) return;
+
+            // 去除输入内容的首尾空白字符
+            const trimmedName = newName.trim();
+
+            // 验证新文件名是否为空
+            if (!trimmedName) {
+                alert('文件名不能为空');
+                return;
+            }
+
+            try {
+                /**
+                 * 发送重命名请求
+                 * 请求方法：PUT（用于更新资源）
+                 * 请求URL：/api/audio/{id}/rename
+                 * Content-Type：application/x-www-form-urlencoded（表单数据格式）
+                 */
+                const response = await fetch(`${API_BASE}/audio/${id}/rename`, {
+                    method: 'PUT',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,                    // 身份验证
+                        'Content-Type': 'application/x-www-form-urlencoded'    // 请求体格式
+                    },
+                    // 使用encodeURIComponent对文件名进行编码，处理特殊字符
+                    body: `newFileName=${encodeURIComponent(trimmedName)}`
+                });
+
+                // 解析响应JSON
+                const result = await response.json();
+
+                // 根据响应状态处理结果
+                if (result.code === 200) {
+                    alert('重命名成功');
+                    loadFileList();  // 刷新文件列表显示新名称
+                } else {
+                    alert('重命名失败：' + result.message);
+                }
+            } catch (error) {
+                // 网络请求异常处理
+                alert('重命名失败：' + error.message);
+            }
+        }
+
+        /**
+         * 文件删除功能
+         * 删除指定的音频文件，删除前会要求用户确认
+         *
+         * 操作流程：
+         * 1. 显示确认对话框，防止误删
+         * 2. 用户确认后发送DELETE请求
+         * 3. 根据响应结果显示成功或失败提示
+         * 4. 删除成功后刷新文件列表
+         *
+         * @param {number} id - 要删除的文件ID
+         */
+        async function deleteFile(id) {
+            /**
+             * 显示确认对话框
+             * 防止用户误操作删除重要文件
+             * confirm返回true表示用户点击"确定"，false表示点击"取消"
+             */
+            if (!confirm('确定要删除这个文件吗？')) return;
+
+            try {
+                /**
+                 * 发送删除请求
+                 * 请求方法：DELETE（用于删除资源）
+                 * 请求URL：/api/audio/{id}
+                 */
+                const response = await fetch(`${API_BASE}/audio/${id}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'Authorization': `Bearer ${token}`  // 身份验证
+                    }
+                });
+
+                // 解析响应JSON
+                const result = await response.json();
+
+                // 根据响应状态处理结果
+                if (result.code === 200) {
+                    alert('删除成功');
+                    loadFileList();  // 刷新文件列表，移除已删除的文件
+                } else {
+                    alert('删除失败：' + result.message);
+                }
+            } catch (error) {
+                // 网络请求异常处理
+                alert('删除失败：' + error.message);
+            }
+        }
+
+        /**
+         * 音频播放控制函数
+         * 实现音频文件的加载、播放和停止功能
+         *
+         * 核心功能：
+         * 1. 切换播放/停止状态
+         * 2. 管理多个播放器的互斥（同时只能播放一个）
+         * 3. 从服务器获取音频流并创建Blob URL
+         * 4. 处理音频加载和播放过程中的各种事件
+         * 5. 资源清理（停止时释放Blob URL）
+         *
+         * 技术说明：
+         * - 使用fetch API获取音频数据，支持身份验证
+         * - 使用Blob URL实现音频流播放
+         * - 使用事件监听处理音频加载状态
+         *
+         * @param {number} id - 要播放的音频文件ID
+         */
+        async function playFile(id) {
+            // 获取当前文件的播放器容器和audio元素
+            const player = document.getElementById(`player-${id}`);
+            const audio = document.getElementById(`audio-${id}`);
+
+            // 安全检查：如果元素不存在则直接返回
+            if (!player || !audio) return;
+
+            /**
+             * 切换播放器状态
+             * 如果当前播放器已经处于激活状态：
+             * - 正在播放 → 暂停
+             * - 已暂停 → 继续播放
+             */
+            if (player.classList.contains('active')) {
+                if (!audio.paused) {
+                    // 正在播放，暂停它
+                    audio.pause();
+                } else {
+                    // 已暂停，继续播放
+                    audio.play().catch(e => {
+                        console.error('播放失败:', e);
+                    });
+                }
+                return;
+            }
+
+            /**
+             * 互斥控制：隐藏其他正在播放的播放器
+             * 确保页面上同时只有一个音频在播放
+             */
+            document.querySelectorAll('.audio-player').forEach(p => {
+                // 移除其他播放器的激活状态
+                p.classList.remove('active');
+                // 获取该播放器内的audio元素
+                const a = p.querySelector('audio');
+                if (a) {
+                    // 暂停播放
+                    a.pause();
+                    // 重置播放进度
+                    a.currentTime = 0;
+
+                    /**
+                     * 清理Blob URL资源
+                     * 如果audio元素包含source子元素且使用了blob URL，需要释放资源
+                     * 防止内存泄漏
+                     */
+                    const source = a.querySelector('source');
+                    if (source && source.src && source.src.startsWith('blob:')) {
+                        URL.revokeObjectURL(source.src);
+                    }
+                    // 清空audio元素的子元素
+                    a.innerHTML = '';
+                }
+            });
+
+            // 激活当前播放器（添加CSS类显示播放器）
+            player.classList.add('active');
+
+            // 获取加载提示元素
+            const loadingEl = document.getElementById(`loading-${id}`);
+
+            /**
+             * 检查是否已经加载过该音频
+             * 如果audio元素已有source子元素且设置了src，说明已经加载过
+             * 直接播放，无需重新请求服务器
+             */
+            const existingSource = audio.querySelector('source');
+            if (existingSource && existingSource.src) {
+                // 显示音频控件
+                audio.style.display = 'block';
+                // 隐藏加载提示
+                loadingEl.style.display = 'none';
+                // 尝试播放音频
+                audio.play().catch(e => {
+                    console.error('播放失败:', e);
+                    // 不显示错误提示，让用户手动点击播放按钮
+                    // 这是因为浏览器的自动播放策略可能阻止自动播放
+                });
+                return;
+            }
+
+            /**
+             * 首次播放：需要从服务器加载音频数据
+             * 显示加载状态，隐藏音频控件
+             */
+            loadingEl.style.display = 'block';
+            audio.style.display = 'none';
+
+            // 使用try-catch处理可能的网络或服务器错误
+            try {
+                /**
+                 * 发送请求获取音频数据
+                 * 请求URL：/api/audio/{id}/play
+                 * 请求头包含Authorization用于身份验证
+                 */
+                const response = await fetch(`${API_BASE}/audio/${id}/play`, {
+                    headers: {
+                        'Authorization': `Bearer ${token}`  // JWT身份验证
+                    }
+                });
+
+                /**
+                 * 检查响应状态
+                 * 根据HTTP状态码提供友好的错误提示
+                 */
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(
+                        response.status === 401 ? '未授权，请重新登录' :
+                        response.status === 403 ? '无权访问此文件' :
+                        response.status === 404 ? '文件不存在' :
+                        '获取音频失败: ' + response.status
+                    );
+                }
+
+                // 从响应头获取音频的MIME类型，默认为audio/mpeg
+                const contentType = response.headers.get('Content-Type') || 'audio/mpeg';
+
+                /**
+                 * 创建Blob URL
+                 * 1. 将响应体读取为Blob对象
+                 * 2. 使用URL.createObjectURL创建临时的URL
+                 * 这个URL指向内存中的音频数据
+                 */
+                const blob = await response.blob();
+                const blobUrl = URL.createObjectURL(blob);
+
+                // 清除audio元素中可能存在的旧内容
+                audio.innerHTML = '';
+
+                /**
+                 * 创建source元素
+                 * source元素指定音频数据的URL和MIME类型
+                 * 这有助于浏览器正确解码和播放音频
+                 */
+                const source = document.createElement('source');
+                source.src = blobUrl;           // 设置Blob URL为音频源
+                source.type = contentType;      // 设置MIME类型
+                audio.appendChild(source);
+
+                // 添加备用文本（浏览器不支持audio元素时显示）
+                const fallback = document.createTextNode('您的浏览器不支持音频播放');
+                audio.appendChild(fallback);
+
+                /**
+                 * 监听音频元数据加载完成事件
+                 * 当浏览器获取到音频的时长、采样率等元数据时触发
+                 * { once: true } 表示事件只监听一次，触发后自动移除
+                 */
+                audio.addEventListener('loadedmetadata', () => {
+                    loadingEl.style.display = 'none';  // 隐藏加载提示
+                    audio.style.display = 'block';     // 显示音频控件
+                }, { once: true });
+
+                /**
+                 * 监听音频可以播放事件
+                 * 当浏览器已经缓冲了足够的数据可以开始播放时触发
+                 */
+                audio.addEventListener('canplay', () => {
+                    loadingEl.style.display = 'none';
+                    audio.style.display = 'block';
+                }, { once: true });
+
+                /**
+                 * 监听音频加载错误事件
+                 * 处理各种可能的音频加载错误
+                 */
+                audio.addEventListener('error', (e) => {
+                    loadingEl.style.display = 'none';
+                    console.error('音频加载错误:', e, audio.error);
+
+                    // 根据错误代码提供具体的错误信息
+                    let errorMsg = '音频加载失败';
+                    if (audio.error) {
+                        switch (audio.error.code) {
+                            case 1: errorMsg = '音频加载被中止'; break;
+                            case 2: errorMsg = '网络错误，无法加载音频'; break;
+                            case 3: errorMsg = '音频解码失败，文件可能已损坏'; break;
+                            case 4: errorMsg = '不支持的音频格式'; break;
+                        }
+                    }
+                    alert(errorMsg);
+                }, { once: true });
+
+                // 调用load()方法开始加载音频
+                audio.load();
+
+                /**
+                 * 尝试自动播放
+                 * 由于浏览器的自动播放策略，可能会失败
+                 * 如果失败，用户需要手动点击播放按钮
+                 */
+                audio.play().catch(e => {
+                    console.error('自动播放失败（可能需要用户交互）:', e);
+                    // 不显示错误提示，因为自动播放被阻止是正常情况
+                    loadingEl.style.display = 'none';
+                    audio.style.display = 'block';
+                });
+            } catch (error) {
+                // 处理请求过程中的错误
+                loadingEl.style.display = 'none';
+                alert('加载音频失败：' + error.message);
+                player.classList.remove('active');
+                console.error('加载音频错误:', error);
+            }
+        }
+
+        /**
+         * 格式化文件大小
+         * 将字节数转换为人类可读的格式（B、KB、MB、GB）
+         *
+         * 转换逻辑：
+         * 1. 如果字节数为0，直接返回"0 B"
+         * 2. 计算合适的单位级别（1024的幂次）
+         * 3. 保留两位小数显示
+         *
+         * @param {number} bytes - 文件大小（字节）
+         * @returns {string} 格式化后的文件大小字符串
+         */
+        function formatFileSize(bytes) {
+            // 处理0字节的情况
+            if (bytes === 0) return '0 B';
+
+            // 定义字节到KB的转换基数
+            const k = 1024;
+
+            // 定义单位数组，从最小到最大
+            const sizes = ['B', 'KB', 'MB', 'GB'];
+
+            /**
+             * 计算合适的单位级别
+             * 使用对数计算：log1024(bytes) 得到应该使用的单位索引
+             * 例如：1024字节 -> log1024(1024) = 1 -> KB
+             */
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+
+            /**
+             * 计算并格式化文件大小
+             * 1. bytes / Math.pow(k, i) 将字节转换为对应单位
+             * 2. 乘以100并四舍五入，再除以100，保留两位小数
+             * 3. 拼接单位返回
+             */
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+    </script>
+</body>
+</html>
